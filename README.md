@@ -22,6 +22,13 @@ Der letzte Knoten erwartet pro Beleg ein Element mit waehrung (EUR), netto, steu
 
 Der Test verarbeitet bereits extrahierte Werte. Er liest weder XML noch PDF, erkennt keine Dubletten und prüft keine gesetzlichen Anforderungen. Bitte nur mit synthetischen Testdaten ausprobieren.
 
+## Vom Summencheck zum Belegentwurf
+
+Wie kommt die ZUGFeRD-Datei aus dem Postfach mit dem Original in die Buchhaltung? Probieren Sie die Musterrechnung aus Beispiel A mit dem passenden Praxisratgeber aus.
+
+- [Lexware Office mit n8n – Entwurf anlegen und PDF zuordnen](https://rechnungsfenster.de/wissen/zugferd-n8n-lexware-office)
+- [sevdesk mit n8n – Konto auswählen, PDF hochladen und Entwurf speichern](https://rechnungsfenster.de/wissen/zugferd-n8n-sevdesk)
+
 ## Weiterführendes Projekt
 
 Wir entwickeln [Rechnungsfenster](https://rechnungsfenster.de/automatisierung). Unser kostenpflichtiges n8n-Paket verarbeitet Eingangsrechnungen aus dem Postfach und erstellt Entwürfe mit Originaldatei für Lexware Office oder sevdesk 2.0. Das Beispiel hier funktioniert eigenständig.
