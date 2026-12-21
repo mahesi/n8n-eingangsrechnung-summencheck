@@ -22,6 +22,24 @@ Der letzte Knoten erwartet pro Beleg ein Element mit waehrung (EUR), netto, steu
 
 Der Test verarbeitet bereits extrahierte Werte. Er liest weder XML noch PDF, erkennt keine Dubletten und prüft keine gesetzlichen Anforderungen. Bitte nur mit synthetischen Testdaten ausprobieren.
 
+## Was passiert nach dem Summencheck?
+
+[Den Belegtest herunterladen](belegtest.json) und in einen eigenen leeren n8n-Workflow importieren. Starte ihn manuell und öffne die Ausgabe von „Explain the next review step“. Die fünf Fälle sind unabhängig voneinander und verwenden Beispielwerte in Cent. Der bisherige Summencheck bleibt unverändert.
+
+| Fall | Beispiel | Erwartete Ausgabe |
+|---|---|---|
+| A | 400 € netto und 76 € Steuer, 476 € brutto | CANDIDATE · Original und Lieferant prüfen |
+| B | Dieselben Beträge, aber 475 € brutto | REVIEW · 100 Cent Differenz |
+| C | 100 € zu 7 % und 100 € zu 19 % | REVIEW · zwei Steuersätze |
+| D | Dieselbe Datei wurde bereits verarbeitet | SKIP · überspringen |
+| E | Die vorige Übergabe ist ungeklärt | HOLD · zuerst im Zielsystem nachsehen |
+
+Ändere im zweiten Knoten bei B den Wert 47500 auf 47600 und starte erneut. Nun kommen A und B für eine weitere Prüfung infrage. Bei C bleibt die Summe trotz richtigem Bruttobetrag ein Sonderfall für die Vorlage.
+
+Das Beispiel setzt die Dateistatus für D und E künstlich. Es liest keine Dateien, speichert keine Prüfsummen, erkennt selbst keine Dubletten und legt keine Belege an. Die Beispielrechnung wird auf Belegebene gerundet. Andere Rundungsverfahren können abweichen. Verwende nur Testdaten.
+
+Wie der Import mit Originaldatei funktioniert, zeigen die Anleitungen für [Lexware Office](https://rechnungsfenster.de/wissen/zugferd-n8n-lexware-office) und [sevdesk](https://rechnungsfenster.de/wissen/zugferd-n8n-sevdesk).
+
 ## Vom Summencheck zum Belegentwurf
 
 Wie kommt die ZUGFeRD-Datei aus dem Postfach mit dem Original in die Buchhaltung? Probieren Sie die Musterrechnung aus Beispiel A mit dem passenden Praxisratgeber aus.

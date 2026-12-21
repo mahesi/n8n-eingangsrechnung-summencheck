@@ -1,0 +1,86 @@
+{
+  "name": "Check invoice totals and review retry scenarios with five offline examples",
+  "active": false,
+  "nodes": [
+    {
+      "name": "Run the examples",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "id": "95d74bb5-bef0-46de-ad82-72a3cad0a2e5",
+      "position": [
+        0,
+        350
+      ]
+    },
+    {
+      "name": "Create five invoice scenarios",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "// Fictional, already extracted values in cents. Each row is independent.\nconst base = { currency:'EUR', net:40000, tax:7600, total:47600, rates:[19], phase:'new' };\nreturn [\n  ['A', {}],\n  ['B', {total:47500}],\n  ['C', {net:20000,tax:2600,total:22600,rates:[7,19]}],\n  ['D', {phase:'done'}],\n  ['E', {phase:'pending'}],\n].map(([example, changes])=>({json:{example,...base,...changes}}));"
+      },
+      "id": "f7dd4946-f6e7-437a-ac21-c2870133070d",
+      "position": [
+        260,
+        350
+      ]
+    },
+    {
+      "name": "Explain the next review step",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "// phase is supplied by the fixture. This workflow has no persistent storage.\nreturn $input.all().map(({json:x},i)=>{\n  const result=(action,reason)=>({json:{example:x.example,action,reason},pairedItem:{item:i}});\n  if(x.phase==='done') return result('SKIP','The identical file has already been processed.');\n  if(x.phase!=='new') return result('HOLD','Check the destination before retrying.');\n  if(x.currency!=='EUR'||!Array.isArray(x.rates)||x.rates.length!==1||![7,19].includes(x.rates[0]))\n    return result('REVIEW','This example needs one EUR tax rate of 7 or 19 percent.');\n  if(![x.net,x.tax,x.total].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=1e12)||x.net===0)\n    return result('REVIEW','Check amounts in whole cents.');\n  if(x.total!==x.net+x.tax) return result('REVIEW','Net plus tax differs from total by '+Math.abs(x.net+x.tax-x.total)+' cents.');\n  if(Math.round(x.net*x.rates[0]/100)!==x.tax) return result('REVIEW','Check tax and rounding.');\n  return result('CANDIDATE','Check the original and supplier before creating a draft.');\n});"
+      },
+      "id": "2fc1b424-4af0-43b9-b7ec-11188bdb975a",
+      "position": [
+        540,
+        350
+      ]
+    },
+    {
+      "name": "How to use this exercise",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "width": 600,
+        "height": 530,
+        "color": 1,
+        "content": "### How it works\nThis offline exercise shows why a matching invoice total alone is not enough to decide what to do next. Five fictional rows represent a matching amount, a missing euro, mixed rates, a completed file and an uncertain prior attempt. The last node explains the suggested next step for each row. All amounts are integer cents. The example rounds tax once on the full net amount.\n\n### Setup\nNo credentials, account connections or configuration changes are required. Run the manual trigger and inspect the five output rows. In the second node, change the total for case B from 47500 to 47600. Execute again and compare the result. Then change the phase for E to done.\n\n### Limitations\nThe phase is simulated. This exercise does not read PDFs, detect duplicates, store state, contact a service or post invoices. It is not a tax or compliance validator."
+      },
+      "id": "a9a8a4d6-0d5a-43d6-abe3-c68eaf0d6599",
+      "position": [
+        -700,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Run the examples": {
+      "main": [
+        [
+          {
+            "node": "Create five invoice scenarios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create five invoice scenarios": {
+      "main": [
+        [
+          {
+            "node": "Explain the next review step",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
