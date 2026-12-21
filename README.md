@@ -1,0 +1,27 @@
+# Eingangsrechnungen mit n8n auf Rechenfehler prüfen
+
+Fünf fiktive Belege, drei Nodes, keine Zugangsdaten. Dieser kleine Workflow zeigt, wie man unplausible Rechnungsbeträge vor der Weiterverarbeitung markiert. Er sendet keine Daten und legt keine Buchungen an.
+
+## Ausprobieren
+
+1. [summencheck.json](summencheck.json) herunterladen und in einen leeren n8n-Workflow importieren. Die JavaScript-Code-Node muss verfügbar sein.
+2. Manuell starten und in „Summen vergleichen“ die Ausgabe ansehen.
+3. Im zweiten Knoten bei C den Bruttowert von 47500 auf 47600 Cent ändern und neu starten. C sollte nun rechnerisch stimmen.
+
+| Beispiel | Erwartete Ausgabe |
+|---|---|
+| A · 400 € netto plus 76 € | Rechnerisch stimmig |
+| B · 100 € netto plus 7 € | Rechnerisch stimmig |
+| C · 400 € plus 76 €, angegeben sind 475 € | Summe weicht ab |
+| D · gemischte Sätze | Steuersatz prüfen |
+| E · fehlender Steuerbetrag | Centbeträge prüfen |
+
+## Übernahme in eigene Testabläufe
+
+Der letzte Knoten erwartet pro Beleg ein Element mit waehrung (EUR), netto, steuer und brutto (nichtnegative ganze Centbeträge bis 10¹²) sowie satz (7 oder 19 als Zahl). Das Ergebnis steht in ergebnis, die einzelnen Hinweise in gruende. Die Steuer wird einmal auf Basis des gesamten Nettowerts gerundet. Bei Rundung pro Position können Abweichungen korrekt sein.
+
+Der Test verarbeitet bereits extrahierte Werte. Er liest weder XML noch PDF, erkennt keine Dubletten und prüft keine gesetzlichen Anforderungen. Bitte nur mit synthetischen Testdaten ausprobieren.
+
+## Weiterführendes Projekt
+
+Wir entwickeln [Rechnungsfenster](https://rechnungsfenster.de/automatisierung). Unser kostenpflichtiges n8n-Paket verarbeitet Eingangsrechnungen aus dem Postfach und erstellt Entwürfe mit Originaldatei für Lexware Office oder sevdesk 2.0. Das Beispiel hier funktioniert eigenständig.

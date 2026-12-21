@@ -1,0 +1,72 @@
+{
+  "name": "Eingangsrechnungen – fünf Rechentests",
+  "active": false,
+  "nodes": [
+    {
+      "name": "Test starten",
+      "id": "320ad31a-5d11-4b11-ab78-ec65640a6c10",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Fünf Beispielbelege",
+      "id": "320ad31a-5d11-4b11-ab78-ec65640a6c11",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        300,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Synthetische Beträge in Cent. Eine Zeile pro Beleg.\nconst basis = { waehrung: 'EUR', netto: 40000, steuer: 7600, brutto: 47600, satz: 19 };\nreturn [\n  { id: 'A', ...basis },\n  { id: 'B', ...basis, netto: 10000, steuer: 700, brutto: 10700, satz: 7 },\n  { id: 'C', ...basis, brutto: 47500 },\n  { id: 'D', ...basis, satz: 'gemischt' },\n  { id: 'E', ...basis, steuer: null }\n].map(json => ({ json }));"
+      }
+    },
+    {
+      "name": "Summen vergleichen",
+      "id": "320ad31a-5d11-4b11-ab78-ec65640a6c12",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        600,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Grober Vorabtest pro Beleg, keine rechtliche oder fachliche Validierung.\nreturn $input.all().map(({ json: x }, i) => {\n  const gruende = [];\n  if (x.waehrung !== 'EUR') gruende.push('Währung prüfen');\n  const einfach = [7, 19].includes(x.satz);\n  if (!einfach) gruende.push('Steuersatz prüfen');\n  const cent = [x.netto, x.steuer, x.brutto].every(v =>\n    Number.isSafeInteger(v) && v >= 0 && v <= 1000000000000);\n  if (!cent) gruende.push('Centbeträge prüfen');\n  else {\n    if (x.netto + x.steuer !== x.brutto) gruende.push('Summe weicht ab');\n    if (einfach && Math.round(x.netto * x.satz / 100) !== x.steuer)\n      gruende.push('Steuerbetrag prüfen');\n  }\n  return {json: {...x, ergebnis: gruende.length ? 'Prüfen' : 'Rechnerisch stimmig', gruende},\n          pairedItem: {item: i}};\n});"
+      }
+    }
+  ],
+  "connections": {
+    "Test starten": {
+      "main": [
+        [
+          {
+            "node": "Fünf Beispielbelege",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fünf Beispielbelege": {
+      "main": [
+        [
+          {
+            "node": "Summen vergleichen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
